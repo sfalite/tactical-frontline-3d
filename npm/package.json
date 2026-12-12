@@ -1,0 +1,9 @@
+{
+  "name": "tactical-frontline-3d-game-dependencies",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "three": "0.187.0",
+    "@dimforge/rapier3d-deterministic-compat": "0.21.0"
+  }
+}
