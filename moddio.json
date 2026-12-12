@@ -1,6 +1,6 @@
 {
-  "name": "blank",
-  "title": "Blank",
+  "name": "tactical-frontline-3d",
+  "title": "Tactical Frontline 3D",
   "sim": "sim.ts",
   "server": "server.ts",
   "client": "client/index.html",

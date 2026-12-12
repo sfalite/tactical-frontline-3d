@@ -5,13 +5,7 @@
     "moduleResolution": "Bundler",
     "strict": true,
     "skipLibCheck": true,
-    "lib": [
-      "ES2022",
-      "DOM"
-    ]
+    "lib": ["ES2022", "DOM"]
   },
-  "include": [
-    "*.ts",
-    "client/**/*.ts"
-  ]
+  "include": ["*.ts", "client/**/*.ts"]
 }
