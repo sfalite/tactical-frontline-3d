@@ -1,17 +1,83 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>blank (moddio dev)</title>
+  <meta name="theme-color" content="#111820">
+  <title>Tactical Frontline 3D</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #101418; overflow: hidden; }
-    canvas { display: block; width: 100vw; height: 100vh; }
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #111820; }
+    #c { display: block; width: 100vw; height: 100vh; touch-action: none; outline: none; }
+    .hud { position: fixed; z-index: 2; pointer-events: none; color: #e5eef2; text-shadow: 0 1px 3px #000; }
+    #header { top: 18px; left: 18px; display: flex; gap: 12px; align-items: center; }
+    #mark { width: 34px; height: 34px; border: 1px solid #7fe8d8; color: #7fe8d8; display: grid; place-items: center; font-weight: 800; transform: rotate(45deg); }
+    #mark span { transform: rotate(-45deg); }
+    #title { font-size: 13px; font-weight: 800; letter-spacing: .18em; }
+    #subtitle { margin-top: 4px; color: #9caeb7; font-size: 10px; letter-spacing: .12em; }
+    #stats { top: 18px; right: 18px; display: flex; gap: 8px; }
+    .stat { background: rgba(12,19,24,.72); border: 1px solid rgba(190,220,226,.19); padding: 8px 11px; min-width: 76px; backdrop-filter: blur(8px); }
+    .stat b { display: block; color: #80e8d7; font-size: 15px; font-variant-numeric: tabular-nums; }
+    .stat small { display: block; color: #a3b5bb; font-size: 9px; letter-spacing: .12em; margin-top: 2px; }
+    #reticle { position: fixed; z-index: 2; left: 50%; top: 50%; width: 18px; height: 18px; margin-left: -9px; margin-top: -9px; pointer-events: none; }
+    #reticle:before, #reticle:after { content: ""; position: absolute; background: rgba(221,255,248,.92); box-shadow: 0 0 5px rgba(52,242,211,.7); }
+    #reticle:before { width: 2px; height: 18px; left: 8px; top: 0; }
+    #reticle:after { height: 2px; width: 18px; top: 8px; left: 0; }
+    #bottom { left: 18px; bottom: 18px; max-width: min(440px, calc(100vw - 36px)); background: rgba(12,19,24,.74); border: 1px solid rgba(190,220,226,.2); padding: 12px 14px; backdrop-filter: blur(8px); }
+    #bottom strong { display: block; color: #7fe8d8; font-size: 10px; letter-spacing: .16em; margin-bottom: 6px; }
+    #bottom p { margin: 0; color: #d3dee2; font-size: 12px; line-height: 1.55; }
+    #bottom .muted { color: #97aab1; font-size: 10px; margin-top: 5px; }
+    #toast { position: fixed; z-index: 3; left: 50%; bottom: 28px; transform: translateX(-50%); pointer-events: none; background: rgba(7,20,24,.86); border: 1px solid rgba(127,232,216,.5); padding: 9px 14px; color: #bbfff4; font-size: 11px; letter-spacing: .08em; opacity: 0; transition: opacity .2s; white-space: nowrap; }
+    #toast.show { opacity: 1; }
+    #focus { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; background: linear-gradient(180deg, rgba(11,19,26,.25), rgba(11,19,26,.72)); color: white; text-align: center; padding: 24px; }
+    #focus .panel { width: min(510px, 100%); padding: 30px; background: rgba(13,21,27,.86); border: 1px solid rgba(127,232,216,.38); box-shadow: 0 20px 80px rgba(0,0,0,.35); }
+    #focus h1 { margin: 0; font-size: clamp(22px, 5vw, 34px); letter-spacing: .07em; }
+    #focus p { color: #b7c9cf; font-size: 13px; line-height: 1.7; margin: 13px 0 22px; }
+    #focus button { cursor: pointer; color: #06211d; border: 0; background: #7fe8d8; font-weight: 800; letter-spacing: .13em; padding: 12px 20px; }
+    #focus .foot { margin-top: 14px; font-size: 10px; color: #7f969d; }
+    @media (max-width: 600px) {
+      #header { top: 10px; left: 10px; gap: 8px; }
+      #mark { width: 28px; height: 28px; }
+      #title { font-size: 10px; }
+      #subtitle { font-size: 8px; }
+      #stats { top: 10px; right: 10px; gap: 4px; }
+      .stat { min-width: 54px; padding: 6px; }
+      .stat b { font-size: 12px; }
+      .stat small { font-size: 7px; }
+      #bottom { left: 10px; bottom: 10px; padding: 9px 10px; max-width: 230px; }
+      #bottom p { font-size: 10px; }
+      #bottom .muted { font-size: 9px; }
+      #toast { bottom: 90px; max-width: 90vw; white-space: normal; text-align: center; }
+    }
   </style>
 </head>
 <body>
-  <canvas id="c"></canvas>
-  <!-- main.js is client/main.ts, bundled by moddio dev (on each request) and moddio publish. -->
+  <canvas id="c" aria-label="Tactical Frontline 3D game view"></canvas>
+  <div id="header" class="hud">
+    <div id="mark"><span>TF</span></div>
+    <div><div id="title">TACTICAL FRONTLINE 3D</div><div id="subtitle">FIELD RECONNAISSANCE / MULTIPLAYER</div></div>
+  </div>
+  <div id="stats" class="hud">
+    <div class="stat"><b id="players">1</b><small>PLAYERS</small></div>
+    <div class="stat"><b id="scans">0</b><small>SCANS</small></div>
+    <div class="stat"><b id="fps">--</b><small>FPS</small></div>
+  </div>
+  <div id="reticle" aria-hidden="true"></div>
+  <div id="bottom" class="hud">
+    <strong>FIELD SCANNER</strong>
+    <p>WASD to move · mouse to look · E or right-click to scan nearby objects.</p>
+    <p class="muted">The scan highlights nearby props for a short time. Space to jump.</p>
+  </div>
+  <div id="toast" role="status"></div>
+  <div id="focus">
+    <div class="panel">
+      <h1>TACTICAL FRONTLINE 3D</h1>
+      <p>Explore a detailed industrial training yard, meet other players, and use your field scanner to reveal nearby objects.</p>
+      <button id="start" type="button">ENTER FIELD</button>
+      <div class="foot">WASD · MOUSE LOOK · E SCAN · SPACE JUMP · TOUCH CONTROLS SUPPORTED</div>
+    </div>
+  </div>
   <script type="module" src="main.js"></script>
 </body>
 </html>
